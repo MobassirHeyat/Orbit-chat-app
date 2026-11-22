@@ -1,0 +1,15 @@
+node_modules
+# env files
+.env
+.env.*
+!.env.example
+
+# logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+
+# build output and uploads (if you use them)
+dist
+build
+uploads
