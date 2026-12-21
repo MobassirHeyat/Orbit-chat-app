@@ -9,8 +9,8 @@ export default function LoginPage() {
   const [form, setForm] = useState({ credential: '', password: '' })
 
   const submit = async (event) => {
-    event.preventDefault()
-    await login(form)
+    event.preventDefault();
+    await login(form);
     navigate('/dashboard')
   }
 

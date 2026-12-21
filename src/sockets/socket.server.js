@@ -1,21 +1,22 @@
 import { Server } from "socket.io";
 import { socketAuth } from "../middlewares/socket.auth.js";
+import cors from "cors";
+import messageHandler from "./message.socket.js";
 
 export default function initializeSocket(httpServer) {
-    const io = new Server(httpServer);
+    const io = new Server(httpServer, {
+        cors: {
+            origin: "http://localhost:5173",   // your React client's exact origin
+            methods: ["GET", "POST"],
+            credentials: true,
+        },
+    });
 
-    // io.use(socketAuth);
+    io.use(socketAuth);
 
     io.on("connection", (socket) => {
-        console.log(`a user is connected ${socket.id}`);
-        io.emit("msg", { senderName: "kakku", msg: "hey buddy" })
+        messageHandler(io, socket);
 
-        socket.on("msg", (msg) => {
-            console.log(msg);
-            console.log(`msg event received`);
-            io.emit("msg", { senderName: "kakku", msg: "hey buddy" })
-        })
-        
         socket.on("disconnect", () => {
             console.log(`a user is disconnected ${socket.id}`);
         })

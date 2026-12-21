@@ -2,7 +2,7 @@ import ApiError from "../utils/ApiError.js";
 import { validateUserField } from "../utils/validation.js";
 import bcrypt from "bcrypt";
 import user_Model from "../models/user.model.js";
-import jsonwebtoken, { decode } from "jsonwebtoken";
+import jsonwebtoken from "jsonwebtoken";
 import { JWT_SECRET } from "../config/env.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/generateToken.js";
 import ROUTES_PREFIX from "../routes/ROUTES_PREFIX.js";
@@ -26,15 +26,18 @@ export async function registerController(req, res) {
             username: validUserField.cleanName,
             password: hash_password
         });
-        
+
         const payload = { id: newUser._id, username: newUser.username };
         const accessToken = generateAccessToken(payload);
         const refreskToken = generateRefreshToken(payload);
-        
+
         res.cookie("refreshToken", refreskToken, {
-            htttOnly: true,
+            httOnly: true,
+            secure: false,
+            sameSite: "lax",
             maxAge: 7 * 24 * 60 * 60 * 1000,
-            path : `${ROUTES_PREFIX}/refresh-token`
+            path: `${ROUTES_PREFIX}/refresh-token`
+
         });
 
         return res.status(201).json({
@@ -48,7 +51,7 @@ export async function registerController(req, res) {
                 error: error.message
             })
         }
-        else return res.status(500).json({error : "Internal server error"})
+        else return res.status(500).json({ error: "Internal server error" })
     }
 }
 
@@ -59,17 +62,25 @@ export async function loginController(req, res) {
         if (!validUserField.isvalid) {
             throw new ApiError(400, validUserField.message)
         }
+        const user = await user_Model.findOne({ username: validUserField.cleanName }).select("+password");
 
-        const user = await user_Model.findOne({username : validUserField.cleanName});
-        
+        const isPassword = await bcrypt.compare(password, user.password);
+        if (!isPassword) {
+            return res.status(400).json({
+                error: "Invalid username or password"
+            })
+        }
+
         const payload = { id: user._id, username: user.username };
         const accessToken = generateAccessToken(payload);
         const refreskToken = generateRefreshToken(payload);
-        
+
         res.cookie("refreshToken", refreskToken, {
-            htttOnly: true,
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
             maxAge: 7 * 24 * 60 * 60 * 1000,
-            path : `${ROUTES_PREFIX}/refresh-token`
+            path: `${ROUTES_PREFIX}/refresh-token`
         });
 
         return res.status(200).json({
@@ -83,8 +94,17 @@ export async function loginController(req, res) {
                 error: error.message
             })
         }
-        else return res.status(500).json({error : "Internal server error"})
+        else return res.status(500).json({ error: "Internal server error" })
     }
+}
+
+export async function logoutController(req, res) {
+    return res.status(200).clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        path: `${ROUTES_PREFIX}/refresh-token`
+    }).json({ message: "Logged out successfully" })
 }
 
 export async function refreshController(req, res) {
@@ -92,16 +112,18 @@ export async function refreshController(req, res) {
     try {
         const decoded = jsonwebtoken.verify(token, JWT_SECRET);
 
-        const user = await user_Model.findById({_id : decoded.id});
-        
+        const user = await user_Model.findById({ _id: decoded.id });
+
         const payload = { id: user._id, username: user.username };
         const accessToken = generateAccessToken(payload);
         const refreskToken = generateRefreshToken(payload);
-        
+    
         res.cookie("refreshToken", refreskToken, {
-            htttOnly: true,
+            httpOnly: true,
+            secure : false,
+            sameSite : "lax",
             maxAge: 7 * 24 * 60 * 60 * 1000,
-            path : `${ROUTES_PREFIX}/refresh-token`
+            path: `${ROUTES_PREFIX}/refresh-token`
         });
 
         return res.status(200).json({
@@ -114,21 +136,20 @@ export async function refreshController(req, res) {
                 error: "Invalid or expired refresh token"
             })
         }
-        else return res.status(500).json({error : "Internal server error"})
+        else return res.status(500).json({ error: "Internal server error" })
     }
 }
 
 export async function getMeController(req, res) {
     const token = req.headers.authorization?.split(" ")[1];
-    console.log(token);
     try {
         const decoded = jsonwebtoken.verify(token, JWT_SECRET);
-        const user = await user_Model.findById({_id : decoded.id});
+        const user = await user_Model.findById({ _id: decoded.id });
         const payload = { id: user._id, username: user.username };
 
         return res.status(200).json({
             message: "User fetched successfully",
-            payload
+            data : payload
         })
     } catch (error) {
         if (error.name === "JsonWebTokenError") {
@@ -136,6 +157,6 @@ export async function getMeController(req, res) {
                 error: "Invalid or expired refresh token"
             })
         }
-        else return res.status(500).json({error : "Internal server error"})
+        else return res.status(500).json({ error: "Internal server error" })
     }
 }

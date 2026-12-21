@@ -15,7 +15,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Join Chatter and start a conversation." mode="register">
+    <AuthLayout title="Create your account" subtitle="Join Orbit and start a conversation." mode="register">
       <form onSubmit={submit} className="mt-8 space-y-5">
         <label className="block">
           <span className="mb-2 block text-sm font-semibold">Username</span>

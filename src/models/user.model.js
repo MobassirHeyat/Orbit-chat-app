@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const user_Schema = new mongoose.Schema.create({
+const user_Schema =  mongoose.Schema.create({
     username: {
         type: String,
         required: true,

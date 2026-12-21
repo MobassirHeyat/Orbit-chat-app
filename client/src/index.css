@@ -13,7 +13,29 @@
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  /* min-height: 100vh; */
+  min-height: 100dvh;
+}
+
+.dashboard-viewport {
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+
+.dashboard-content {
+  height: calc(100% - 4rem - env(safe-area-inset-bottom, 0px));
+}
+
+.dashboard-mobile-nav {
+  height: calc(4rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 768px) {
+  .dashboard-content {
+    height: 100%;
+  }
 }
 
 button,
@@ -113,4 +135,14 @@ textarea.auth-input {
 .chat-action:hover {
   background: #f8fafc;
   color: #7c3aed;
+}
+
+.chat-wallpaper {
+  background-color: #efeae2;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(84, 101, 111, 0.07) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
 }

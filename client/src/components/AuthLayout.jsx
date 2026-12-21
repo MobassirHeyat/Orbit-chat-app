@@ -9,7 +9,7 @@ export default function AuthLayout({ children, title, subtitle, mode }) {
         <section className="hidden flex-col justify-between bg-[#171a2b] px-14 py-12 text-white lg:flex">
           <Link to="/login" className="flex items-center gap-3 text-lg font-bold">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500"><Icon name="message" className="h-5 w-5" /></span>
-            Chatter
+             Orbit
           </Link>
           <div className="max-w-md">
             <p className="mb-5 text-sm font-semibold uppercase tracking-[0.24em] text-violet-300">Stay connected</p>
@@ -25,13 +25,13 @@ export default function AuthLayout({ children, title, subtitle, mode }) {
           <div className="w-full max-w-[410px]">
             <Link to="/login" className="mb-12 flex items-center gap-3 text-lg font-bold lg:hidden">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500 text-white"><Icon name="message" className="h-5 w-5" /></span>
-              Chatter
+              Orbit
             </Link>
             <h2 className="text-3xl font-bold tracking-tight sm:text-[38px]">{title}</h2>
             <p className="mt-2 text-sm text-slate-500">{subtitle}</p>
             {children}
             <p className="mt-7 text-center text-sm text-slate-500">
-              {isLogin ? 'New to Chatter?' : 'Already have an account?'}{' '}
+              {isLogin ? 'New to Orbit?' : 'Already have an account?'}{' '}
               <Link to={isLogin ? '/register' : '/login'} className="font-bold text-violet-600 hover:text-violet-700">
                 {isLogin ? 'Create an account' : 'Sign in'}
               </Link>
